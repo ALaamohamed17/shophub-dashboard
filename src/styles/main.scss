@@ -1,0 +1,12 @@
+$primary-color: #2563eb;
+$secondary-color: #10b981;
+$accent-color: #f59e0b;
+$text-dark: #374151;
+$bg-light: #f9fafb;
+
+body {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  background-color: $bg-light;
+  color: $text-dark;
+}
