@@ -3,7 +3,7 @@
     <h3 class="title">Create User</h3>
 
     <form @submit.prevent="createUser">
-   
+      <!-- Avatar Upload -->
       <div class="form-section">
         <label>Avatar</label>
         <div class="upload-box" @click="triggerFileInput">
@@ -25,19 +25,19 @@
         </div>
       </div>
 
-
+      <!-- Name -->
       <div class="form-section">
         <label>Name</label>
         <input v-model="name" type="text" placeholder="Enter name" required />
       </div>
 
-
+      <!-- Email -->
       <div class="form-section">
         <label>Gmail</label>
         <input v-model="email" type="email" placeholder="Enter gmail" required />
       </div>
 
-
+      <!-- Password -->
       <div class="form-section">
         <label>Password</label>
         <input
@@ -48,7 +48,7 @@
         />
       </div>
 
-
+      <!-- Buttons -->
       <div class="buttons">
         <button type="button" class="cancel" @click="goToUsers">Cancel</button>
         <button type="submit" class="create">Create</button>
@@ -66,28 +66,47 @@ const router = useRouter();
 const name = ref("");
 const email = ref("");
 const password = ref("");
-const avatar = ref("");
+const avatar = ref(""); // ده اللي هيتخزن فيه لينك الصورة من imgbb
 const avatarPreview = ref(null);
 
 const fileInput = ref(null);
 
+// دالة فتح input
 const triggerFileInput = () => {
   fileInput.value.click();
 };
 
-const handleFileUpload = (event) => {
+// دالة رفع الصورة على imgbb
+const uploadImage = async (file) => {
+  const formData = new FormData();
+  formData.append("image", file);
+
+  const res = await fetch("https://api.imgbb.com/1/upload?key=YOUR_API_KEY", {
+    method: "POST",
+    body: formData,
+  });
+
+  if (!res.ok) throw new Error("Image upload failed");
+
+  const data = await res.json();
+  return data.data.url; // URL النهائي للصورة
+};
+
+// لما المستخدم يختار صورة
+const handleFileUpload = async (event) => {
   const file = event.target.files[0];
   if (file) {
-    avatarPreview.value = URL.createObjectURL(file);
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      avatar.value = reader.result;
-    };
-    reader.readAsDataURL(file);
+    avatarPreview.value = URL.createObjectURL(file); // للعرض بس
+    try {
+      avatar.value = await uploadImage(file); // نرفعه ونخزن اللينك
+    } catch (err) {
+      console.error("Upload error:", err);
+      alert("Failed to upload image");
+    }
   }
 };
 
+// إنشاء المستخدم
 const createUser = async () => {
   try {
     const res = await fetch("https://api.escuelajs.co/api/v1/users/", {
@@ -111,6 +130,7 @@ const createUser = async () => {
   }
 };
 
+// Cancel
 const goToUsers = () => {
   router.push("/users");
 };
